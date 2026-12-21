@@ -1,5 +1,7 @@
 package com.example.order_processing_service;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -11,6 +13,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasSize;
 
 class OrderRetrievalHttpContractTest {
 
@@ -44,5 +48,30 @@ class OrderRetrievalHttpContractTest {
         mockMvc.perform(get("/orders/ORD-999"))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(""));
+    }
+
+    @Test
+    void shouldReturnAllOrdersWithOkStatus() throws Exception {
+        when(orderService.getAllOrders()).thenReturn(List.of(
+                new Order("ORD-001", OrderStatus.PENDING),
+                new Order("ORD-002", OrderStatus.PENDING)));
+
+        mockMvc.perform(get("/orders"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/json"))
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[*].id", containsInAnyOrder("ORD-001", "ORD-002")))
+                .andExpect(jsonPath("$[*].status", containsInAnyOrder("PENDING", "PENDING")));
+    }
+
+    @Test
+    void shouldReturnEmptyJsonArrayWhenRepositoryIsEmpty() throws Exception {
+        when(orderService.getAllOrders()).thenReturn(List.of());
+
+        mockMvc.perform(get("/orders"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/json"))
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
     }
 }
