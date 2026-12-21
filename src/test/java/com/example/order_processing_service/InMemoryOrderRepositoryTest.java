@@ -1,14 +1,34 @@
 package com.example.order_processing_service;
 
 import java.util.Map;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class InMemoryOrderRepositoryTest {
+
+    @Test
+    void shouldFindAllSeededOrders() {
+        InMemoryOrderRepository repository = new InMemoryOrderRepository();
+
+        List<Order> orders = repository.findAll();
+
+        assertEquals(2, orders.size());
+        assertTrue(orders.contains(new Order("ORD-001", OrderStatus.PENDING)));
+        assertTrue(orders.contains(new Order("ORD-002", OrderStatus.PENDING)));
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenFindAllRepositoryIsEmpty() {
+        InMemoryOrderRepository repository = new InMemoryOrderRepository(Map.of());
+
+        assertEquals(List.of(), repository.findAll());
+    }
 
     @Test
     void shouldSeedBothOrdersAsPending() {

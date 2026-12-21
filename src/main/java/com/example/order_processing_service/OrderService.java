@@ -1,5 +1,8 @@
 package com.example.order_processing_service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,6 +20,11 @@ public class OrderService {
             throw new OrderNotFoundException(orderId);
         }
         return order;
+    }
+
+    public List<Order> getAllOrders() {
+        List<Order> orders = orderRepository.findAll();
+        return orders == null ? new ArrayList<>() : new ArrayList<>(orders);
     }
 
     public Order cancelOrder(String orderId) {
